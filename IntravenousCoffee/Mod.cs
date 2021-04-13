@@ -40,14 +40,13 @@ namespace IntravenousCoffee {
 
     private void OnGameLaunched(object sender, GameLaunchedEventArgs e) {
       IntravenousCoffeeTool tool = new IntravenousCoffeeTool();
-      CustomObjectData.newObject("mpcomplete.IntravenousCoffee.Tool", IntravenousCoffeeTool.texture, Color.White, tool.Name, tool.description, 0, customType: typeof(IntravenousCoffeeTool));
+      CustomObjectData.newObject("mpcomplete.IntravenousCoffee.Tool", IntravenousCoffeeTool.textureFull, Color.White, tool.Name, tool.description, 0, customType: typeof(IntravenousCoffeeTool));
 
       // Add it to the Hospital shop.
       new InventoryItem(tool, 10000, 1).addToShop(
-          (ShopMenu shop) => true
-          //(ShopMenu shop) => shop.getForSale().Exists(
-          //    (ISalable item) => item.Name == "Energy Tonic" || item.Name == "Muscle Remedy"
-          //)
+          (ShopMenu shop) => shop.getForSale().Exists(
+              (ISalable item) => item.Name == "Energy Tonic" || item.Name == "Muscle Remedy"
+          )
       );
     }
 

@@ -13,7 +13,9 @@ namespace IntravenousCoffee
 {
   public class IntravenousCoffeeTool : Tool, ISaveElement, ICustomObject
   {
-    internal static Texture2D texture;
+    internal static Texture2D textureFull;
+    internal static Texture2D textureLow;
+    internal static Texture2D textureEmpty;
     private static Texture2D attTexture;
 
     public Dictionary<string, string> getAdditionalSaveData() {
@@ -61,12 +63,14 @@ namespace IntravenousCoffee
     }
 
     internal static void loadTextures() {
-      texture = IntravenousCoffeeMod._helper.Content.Load<Texture2D>(@"Assets/ivbag.png");
+      textureFull = IntravenousCoffeeMod._helper.Content.Load<Texture2D>(@"Assets/ivbag full.png");
+      textureLow = IntravenousCoffeeMod._helper.Content.Load<Texture2D>(@"Assets/ivbag low.png");
+      textureEmpty = IntravenousCoffeeMod._helper.Content.Load<Texture2D>(@"Assets/ivbag empty.png");
       attTexture = IntravenousCoffeeMod._helper.Content.Load<Texture2D>(@"Assets/attachment.png");
     }
 
     private void build() {
-      if (texture == null)
+      if (textureFull == null)
         loadTextures();
 
       Name = "IV bag";
@@ -85,6 +89,10 @@ namespace IntravenousCoffee
       return this.attachments[0]?.Stack > 0;
     }
 
+    public bool hasFullCoffee() {
+      return this.attachments[0]?.Stack > 10;
+    }
+
     public void consumeCoffee() {
       if (--this.attachments[0].Stack == 0)
         this.attachments[0] = null;
@@ -96,7 +104,7 @@ namespace IntravenousCoffee
 
     public override void drawInMenu(SpriteBatch spriteBatch, Vector2 location, float scaleSize, float transparency, float layerDepth, StackDrawType drawStackNumber, Color color, bool drawShadow) {
       spriteBatch.Draw(
-        texture,
+        hasFullCoffee() ? textureFull : hasCoffee() ? textureLow : textureEmpty,
         location + new Vector2((float)(Game1.tileSize / 2), (float)(Game1.tileSize / 2)),
         new Rectangle(0, 0, 16, 16),
         Color.White * transparency, 0f,
