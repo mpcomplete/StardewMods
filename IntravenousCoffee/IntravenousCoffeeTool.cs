@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using Netcode;
 using StardewValley;
@@ -20,7 +20,7 @@ namespace IntravenousCoffee
 
     public Dictionary<string, string> getAdditionalSaveData() {
       Dictionary<string, string> savedata = new Dictionary<string, string>();
-      savedata.Add("name", Name);
+      savedata.Add("name", this.Name);
       return savedata;
     }
 
