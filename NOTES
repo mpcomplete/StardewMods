@@ -1,0 +1,11 @@
+Needs PyTK to compile.
+- cd mpcomplete.Stardew && unzip PyTK.zip
+
+To add PyTK reference:
+1. Right-click Dependencies/References
+2. Add Assembly Reference
+3. Browse
+4. Choose PyTK.dll
+5. Right-click PyTK properties
+6. Copy Local = No
+
