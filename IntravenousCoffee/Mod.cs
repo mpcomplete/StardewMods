@@ -53,7 +53,7 @@ namespace IntravenousCoffee {
       if (!Context.IsWorldReady)
         return;
 
-      this.Monitor.InterceptErrors("handling your input", $"handling input '{e.Button}'", () => {
+      try {
         // HACK: This prevents the IV bag from being used as a tool. There must be a better way
         // to do this.
         if (e.Button.IsUseToolButton()
@@ -61,7 +61,9 @@ namespace IntravenousCoffee {
             && Game1.activeClickableMenu == null) {
           Helper.Input.Suppress(e.Button);
         }
-      });
+      } catch (Exception ex) {
+        _monitor.Log($"Error handling input '{e.Button}': {ex}", LogLevel.Error);
+      }
     }
 
     private void GameEvents_UpdateTick(object sender, EventArgs e) {
@@ -99,7 +101,7 @@ namespace IntravenousCoffee {
       if (Game1.buffsDisplay.hasBuff(kBuffWhich))
         return;
 
-      Buff buff = new Buff(0, 0, 0, 0, 0, 0, 0, 0, 0, amount, 0, 0, 2, source, source);
+      Buff buff = new Buff(0, 0, 0, 0, 0, 0, 0, amount, 0, 0, millisecondsDuration / 60000, 0, 0, source, source);
       buff.description = description;
       buff.millisecondsDuration = millisecondsDuration;
       buff.which = kBuffWhich;
@@ -111,8 +113,9 @@ namespace IntravenousCoffee {
     }
 
     private void removeDrinkBuff(bool warn) {
-      if (this.addiction != AddictionState.Clean && Game1.buffsDisplay.drink?.source == "Coffee") {
-        Game1.buffsDisplay.drink.millisecondsDuration = 1;
+      var drinkBuff = Game1.buffsDisplay.otherBuffs.FirstOrDefault(b => b.source == "Coffee");
+      if (this.addiction != AddictionState.Clean && drinkBuff != null) {
+        drinkBuff.millisecondsDuration = 1;
         if (warn)
           Game1.showRedMessage("Ingested coffee fails to satisfy your coffee addiction.");
       }

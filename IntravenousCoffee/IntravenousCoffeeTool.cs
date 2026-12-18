@@ -6,6 +6,7 @@ using Netcode;
 using PyTK.CustomElementHandler;
 using StardewModdingAPI;
 using StardewValley;
+using StardewValley.GameData;
 using StardewValley.Objects;
 using SObject = StardewValley.Object;
 
@@ -26,7 +27,7 @@ namespace IntravenousCoffee {
       Chest replacement = new Chest(true);
       if (attachments.Count() > 0) {
         if (attachments[0] != null)
-          replacement.addItem(attachments[0]);
+          replacement.Items.Add(attachments[0]);
       }
 
       return replacement;
@@ -35,8 +36,8 @@ namespace IntravenousCoffee {
     public void rebuild(Dictionary<string, string> additionalSaveData, object replacement) {
       build();
       Chest chest = (Chest)replacement;
-      if (!chest.isEmpty()) {
-        attachments[0] = (SObject)chest.items[0];
+      if (chest.Items.Count > 0) {
+        attachments[0] = (SObject)chest.Items[0];
       }
     }
 
@@ -61,10 +62,10 @@ namespace IntravenousCoffee {
     }
 
     internal static void loadTextures() {
-      textureFull = IntravenousCoffeeMod._helper.Content.Load<Texture2D>(@"Assets/ivbag full.png");
-      textureLow = IntravenousCoffeeMod._helper.Content.Load<Texture2D>(@"Assets/ivbag low.png");
-      textureEmpty = IntravenousCoffeeMod._helper.Content.Load<Texture2D>(@"Assets/ivbag empty.png");
-      attTexture = IntravenousCoffeeMod._helper.Content.Load<Texture2D>(@"Assets/attachment.png");
+      textureFull = IntravenousCoffeeMod._helper.ModContent.Load<Texture2D>(@"Assets/ivbag full.png");
+      textureLow = IntravenousCoffeeMod._helper.ModContent.Load<Texture2D>(@"Assets/ivbag low.png");
+      textureEmpty = IntravenousCoffeeMod._helper.ModContent.Load<Texture2D>(@"Assets/ivbag empty.png");
+      attTexture = IntravenousCoffeeMod._helper.ModContent.Load<Texture2D>(@"Assets/attachment.png");
     }
 
     private void build() {
@@ -75,7 +76,7 @@ namespace IntravenousCoffee {
       description = "Fill it with coffee to constantly inject that sweet caffeine directly into your veins. Be careful, it's addictive!";
 
       numAttachmentSlots.Value = 1;
-      attachments.SetCount(numAttachmentSlots);
+      attachments.SetCount(numAttachmentSlots.Value);
       InitialParentTileIndex = 99;
       CurrentParentTileIndex = 99;
       IndexOfMenuItemView = 0;
@@ -97,7 +98,7 @@ namespace IntravenousCoffee {
     }
 
     public override int attachmentSlots() {
-      return numAttachmentSlots;
+      return numAttachmentSlots.Value;
     }
 
     public override void drawInMenu(SpriteBatch spriteBatch, Vector2 location, float scaleSize, float transparency, float layerDepth, StackDrawType drawStackNumber, Color color, bool drawShadow) {
@@ -135,11 +136,11 @@ namespace IntravenousCoffee {
       SObject priorAttachment = null;
 
       if (attachments[0] != null)
-        priorAttachment = new SObject(Vector2.Zero, attachments[0].ParentSheetIndex, attachments[0].Stack);
+        priorAttachment = ItemRegistry.Create("(O)" + attachments[0].ParentSheetIndex, attachments[0].Stack) as SObject;
 
       if (o == null) {
         if (attachments[0] != null) {
-          priorAttachment = new SObject(Vector2.Zero, attachments[0].ParentSheetIndex, attachments[0].Stack);
+          priorAttachment = ItemRegistry.Create("(O)" + attachments[0].ParentSheetIndex, attachments[0].Stack) as SObject;
           attachments[0] = null;
         }
 
