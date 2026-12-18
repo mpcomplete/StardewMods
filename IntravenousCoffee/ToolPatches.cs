@@ -1,6 +1,9 @@
 using System.Linq;
 using HarmonyLib;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using StardewValley;
+using StardewValley.ItemTypeDefinitions;
 using SObject = StardewValley.Object;
 
 namespace IntravenousCoffee;
@@ -27,11 +30,49 @@ internal static class ToolPatches {
       ModEntry.Instance.Monitor.Log("Couldn't find Tool.drawInMenu to patch; the IV bag sprite won't change with its contents.", StardewModdingAPI.LogLevel.Warn);
     foreach (var method in drawMethods)
       harmony.Patch(method, prefix: new HarmonyMethod(typeof(ToolPatches), nameof(DrawInMenu_Prefix)));
+
+    // Attachment slot
+    var slotMethod = AccessTools.Method(typeof(Tool), "DrawAttachmentSlot");
+    if (slotMethod is null)
+      ModEntry.Instance.Monitor.Log("Couldn't find Tool.DrawAttachmentSlot to patch; the custom attachment slot sprite won't be drawn.", StardewModdingAPI.LogLevel.Warn);
+    else
+      harmony.Patch(slotMethod, prefix: new HarmonyMethod(typeof(ToolPatches), nameof(DrawAttachmentSlot_Prefix)));
   }
 
-  private static void DrawInMenu_Prefix(Tool __instance) {
-    ModEntry.Instance.SyncSprite(__instance);
+  private static bool DrawAttachmentSlot_Prefix(Tool __instance, int slot, SpriteBatch b, int x, int y) {
+    var texture = ModEntry.Instance.Helper.GameContent.Load<Texture2D>(ModEntry.kAttachmentSlotAsset);
+    b.Draw(texture, new Rectangle(x, y, 64, 64), Color.White);
+
+    // Draw the loaded coffee on top of the slot sprite.
+    if (slot < __instance.attachments.Count)
+      __instance.attachments[slot]?.drawInMenu(b, new(x, y), 1f);
+
+    return false;
   }
+
+  private static bool DrawInMenu_Prefix(Tool __instance, SpriteBatch spriteBatch, Vector2 location, float scaleSize, float transparency, float layerDepth, StackDrawType drawStackNumber, Color color) {
+    if (__instance.ItemId != ModEntry.kToolId)
+      return true; // vanilla draw for every other tool
+    // Same as vanilla Tool.drawInMenu, except GetSourceRect receives the frame to use.
+    __instance.AdjustMenuDrawForRecipes(ref transparency, ref scaleSize);
+    ParsedItemData data = ItemRegistry.GetDataOrErrorItem(__instance.QualifiedItemId);
+    spriteBatch.Draw(
+        data.GetTexture(),
+        location + new Vector2(32f, 32f),
+        data.GetSourceRect(0, ModEntry.Instance.GetSpriteFrame(__instance)),
+        color * transparency,
+        0f,
+        new Vector2(8f, 8f),
+        4f * scaleSize,
+        SpriteEffects.None,
+        layerDepth);
+    __instance.DrawMenuIcons(spriteBatch, location, scaleSize, transparency, layerDepth, drawStackNumber, color);
+    return false;
+  }
+
+  //private static void DrawInMenu_Prefix(Tool __instance) {
+  //  ModEntry.Instance.SyncSprite(__instance);
+  //}
 
   // __args is used instead of named parameters so this doesn't depend on the game's parameter names.
   private static void CanBeAttached_Postfix(Tool __instance, object[] __args, ref bool __result) {

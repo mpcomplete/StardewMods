@@ -1,4 +1,3 @@
-using System;
 using System.Linq;
 using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
@@ -14,9 +13,10 @@ namespace IntravenousCoffee;
 public class ModEntry : Mod {
   public const string kToolId = "mpcomplete.IntravenousCoffee.Tool";
 
-  private const string kCoffeeBuffId = "mpcomplete.IntravenousCoffee.CoffeeDrip";
-  private const string kWithdrawalBuffId = "mpcomplete.IntravenousCoffee.CoffeeWithdrawal";
-  private const string kTextureAsset = "Mods/mpcomplete.IntravenousCoffee/Tool";
+  internal const string kCoffeeBuffId = "mpcomplete.IntravenousCoffee.CoffeeDrip";
+  internal const string kWithdrawalBuffId = "mpcomplete.IntravenousCoffee.CoffeeWithdrawal";
+  internal const string kTextureAsset = "Mods/mpcomplete.IntravenousCoffee/Tool";
+  internal const string kAttachmentSlotAsset = "Mods/mp.CoffeeFlask/AttachmentSlot";
 
   internal static ModEntry Instance;
   internal ModConfig Config;
@@ -53,6 +53,8 @@ public class ModEntry : Mod {
   private void OnAssetRequested(object sender, AssetRequestedEventArgs e) {
     if (e.NameWithoutLocale.IsEquivalentTo(kTextureAsset)) {
       e.LoadFromModFile<Texture2D>("assets/ivbag.png", AssetLoadPriority.Medium);
+    } else if (e.NameWithoutLocale.IsEquivalentTo(kAttachmentSlotAsset)) {
+      e.LoadFromModFile<Texture2D>("assets/attachment.png", AssetLoadPriority.Medium);
     } else if (e.NameWithoutLocale.IsEquivalentTo("Data/Tools")) {
       e.Edit(asset => {
         var data = asset.AsDictionary<string, ToolData>().Data;
@@ -150,6 +152,17 @@ public class ModEntry : Mod {
     if (ivbag.ParentSheetIndex != frame)
       ivbag.ParentSheetIndex = frame;
   }
+
+  internal int GetSpriteFrame(Tool ivbag) {
+    if (ivbag is null || ivbag.ItemId != kToolId)
+      return 0;
+
+    SObject coffee = ivbag.attachments.Count > 0 ? ivbag.attachments[0] : null;
+    int count = coffee?.Stack ?? 0;
+    int frame = count <= 0 ? 0 : count < this.Config.FullThreshhold ? 1 : 2;
+    return frame;
+  }
+
   private void RemoveDrinkBuff(bool warn) {
     if (this.addiction != AddictionState.Clean && Game1.player.buffs.AppliedBuffs.TryGetValue("drink_speed", out var drinkBuff) && drinkBuff != null) {
       drinkBuff.millisecondsDuration = 1;
