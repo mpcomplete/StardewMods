@@ -1,0 +1,8 @@
+{
+  "tool.name": "Coffee Flask",
+  "tool.description": "Load it with coffee. While loaded it gives you a periodic boost; while empty it slows you down.",
+  "buff.boost.name": "Caffeinated",
+  "buff.boost.description": "Coffee from your flask keeps you moving.",
+  "buff.penalty.name": "Sluggish",
+  "buff.penalty.description": "Your coffee flask is empty."
+}
