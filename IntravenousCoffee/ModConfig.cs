@@ -15,9 +15,6 @@ public class ModConfig {
   /// <summary>Speed bonus while the flask holds coffee. One coffee is consumed per application.</summary>
   public float BoostSpeed { get; set; } = 1f;
 
-  /// <summary>If true, an empty flask applies a debuff.</summary>
-  public bool EnablePenalty { get; set; } = true;
-
   /// <summary>Speed change applied by the empty-flask debuff (use a negative value).</summary>
   public float PenaltySpeed { get; set; } = -1f;
 

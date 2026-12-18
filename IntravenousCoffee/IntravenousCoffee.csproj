@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <AssemblyName>IntravenousCoffe</AssemblyName>
-    <RootNamespace>IntravenousCoffe</RootNamespace>
+    <AssemblyName>IntravenousCoffee</AssemblyName>
+    <RootNamespace>IntravenousCoffee</RootNamespace>
     <Version>1.6</Version>
     <TargetFramework>net6.0</TargetFramework>
     <LangVersion>latest</LangVersion>

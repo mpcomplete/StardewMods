@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
@@ -20,7 +21,12 @@ public class ModEntry : Mod {
   internal static ModEntry Instance;
   internal ModConfig Config;
 
-  private int tickCounter;
+  private enum AddictionState {
+    Clean,
+    Addicted,
+    Withdrawal
+  };
+  AddictionState addiction = AddictionState.Clean;
 
   public override void Entry(IModHelper helper) {
     Instance = this;
@@ -30,8 +36,9 @@ public class ModEntry : Mod {
 
     helper.Events.Content.AssetRequested += this.OnAssetRequested;
     helper.Events.Content.LocaleChanged += this.OnLocaleChanged;
-    helper.Events.GameLoop.TimeChanged += this.OnTimeChanged;
-    helper.Events.GameLoop.SaveLoaded += (_, _) => this.tickCounter = 0;
+    //helper.Events.GameLoop.TimeChanged += this.OnTimeChanged;
+    helper.Events.GameLoop.OneSecondUpdateTicked += this.OnUpdateTick;
+    helper.Events.GameLoop.DayStarted += delegate { addiction = AddictionState.Clean; };
   }
 
   internal bool IsAccepted(SObject item) {
@@ -45,7 +52,7 @@ public class ModEntry : Mod {
 
   private void OnAssetRequested(object sender, AssetRequestedEventArgs e) {
     if (e.NameWithoutLocale.IsEquivalentTo(kTextureAsset)) {
-      e.LoadFromModFile<Texture2D>("assets/flask.png", AssetLoadPriority.Medium);
+      e.LoadFromModFile<Texture2D>("assets/ivbag.png", AssetLoadPriority.Medium);
     } else if (e.NameWithoutLocale.IsEquivalentTo("Data/Tools")) {
       e.Edit(asset => {
         var data = asset.AsDictionary<string, ToolData>().Data;
@@ -77,34 +84,36 @@ public class ModEntry : Mod {
     }
   }
 
-  private void OnTimeChanged(object sender, TimeChangedEventArgs e) {
+  private void OnUpdateTick(object sender, OneSecondUpdateTickedEventArgs e) {
     if (!Context.IsWorldReady || Game1.eventUp)
       return;
 
-    Tool flask = Game1.player.Items.OfType<Tool>().FirstOrDefault(t => t.ItemId == kToolId);
-    if (flask is null) {
-      this.tickCounter = 0;
+    RemoveDrinkBuff(true);
+
+    // Wait till the buff runs out.
+    if (Game1.player.hasBuff(kCoffeeBuffId) || Game1.player.hasBuff(kWithdrawalBuffId))
       return;
-    }
 
-    if (++this.tickCounter < this.Config.ApplyEveryTenMinuteTicks)
-      return;
-    this.tickCounter = 0;
+    Tool ivbag = Game1.player.Items.OfType<Tool>().FirstOrDefault(t => t.ItemId == kToolId);
 
-    SObject coffee = flask.attachments.Count > 0 ? flask.attachments[0] : null;
-    bool loaded = coffee is { Stack: > 0 };
-
-    if (loaded) {
-      this.ApplyBuff(flask, boost: true);
-      if (--coffee.Stack <= 0)
-        flask.attachments[0] = null;
-      this.SyncSprite(flask);
-    } else if (this.Config.EnablePenalty) {
-      this.ApplyBuff(flask, boost: false);
+    if (ivbag != null && ivbag.attachments[0]?.Stack > 0) {
+      // Consume some coffee.
+      if (--ivbag.attachments[0].Stack == 0)
+        ivbag.attachments[0] = null;
+      this.ApplyBuff(ivbag, boost: true);
+      this.addiction = AddictionState.Addicted;  // caffeine's a hell of a drug
+      RemoveDrinkBuff(false);
+    } else if (this.addiction == AddictionState.Addicted) {
+      // Ran out of coffee. Go into withdrawal.
+      this.ApplyBuff(ivbag, boost: false);
+      this.addiction = AddictionState.Withdrawal;
+    } else if (this.addiction == AddictionState.Withdrawal) {
+      // Withdrawal buff wore off (also happens when player sleeps). We made it.
+      this.addiction = AddictionState.Clean;
     }
   }
 
-  private void ApplyBuff(Tool flask, bool boost) {
+  private void ApplyBuff(Tool ivbag, bool boost) {
     var effects = new BuffEffects();
     effects.Speed.Value = boost ? this.Config.BoostSpeed : this.Config.PenaltySpeed;
 
@@ -115,8 +124,8 @@ public class ModEntry : Mod {
 
     Game1.player.applyBuff(new Buff(
         id: boost ? kCoffeeBuffId : kWithdrawalBuffId,
-        source: flask.DisplayName,
-        displaySource: flask.DisplayName,
+        source: ivbag.DisplayName,
+        displaySource: ivbag.DisplayName,
         duration: (boost ? this.Config.CoffeeDurationSeconds : this.Config.WithdrawalDurationSeconds) * 1000,
         iconTexture: Game1.buffsIcons,
         iconSheetIndex: 9,
@@ -126,19 +135,26 @@ public class ModEntry : Mod {
         description: this.Helper.Translation.Get($"buff.{key}.description")));
   }
 
-  // Picks the flask's sprite from how much coffee it holds. Frames in assets/flask.png:
+  // Picks the ivbag's sprite from how much coffee it holds. Frames in assets/ivbag.png:
   // 0 = empty, 1 = low (under the threshold), 2 = full.
-  internal void SyncSprite(Tool flask) {
-    if (flask is null || flask.ItemId != kToolId)
+  internal void SyncSprite(Tool ivbag) {
+    if (ivbag is null || ivbag.ItemId != kToolId)
       return;
 
-    SObject coffee = flask.attachments.Count > 0 ? flask.attachments[0] : null;
+    SObject coffee = ivbag.attachments.Count > 0 ? ivbag.attachments[0] : null;
     int count = coffee?.Stack ?? 0;
     int frame = count <= 0 ? 0 : count < this.Config.FullThreshhold ? 1 : 2;
 
-    if (flask.IndexOfMenuItemView != frame)
-      flask.IndexOfMenuItemView = frame;
-    if (flask.ParentSheetIndex != frame)
-      flask.ParentSheetIndex = frame;
+    if (ivbag.IndexOfMenuItemView != frame)
+      ivbag.IndexOfMenuItemView = frame;
+    if (ivbag.ParentSheetIndex != frame)
+      ivbag.ParentSheetIndex = frame;
+  }
+  private void RemoveDrinkBuff(bool warn) {
+    if (this.addiction != AddictionState.Clean && Game1.player.buffs.AppliedBuffs.TryGetValue("drink_speed", out var drinkBuff) && drinkBuff != null) {
+      drinkBuff.millisecondsDuration = 1;
+      if (warn)
+        Game1.showRedMessage("Ingested coffee fails to satisfy your coffee addiction.");
+    }
   }
 }
