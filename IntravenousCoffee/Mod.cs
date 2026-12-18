@@ -7,13 +7,15 @@ using PyTK.Types;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
+using StardewValley.Buffs;
 using StardewValley.Menus;
 
 namespace IntravenousCoffee {
   public class IntravenousCoffeeMod : Mod {
     const int kCoffeeDurationMillis = (1 * 60 + 23) * 1000;  // 1:23 min
     const int kWithdrawalDurationMillis = 2 * 60 * 60 * 1000; // 2 hours
-    const int kBuffWhich = 998;
+    const string kCoffeeBuffId = "mpcomplete.IntravenousCoffee.CoffeeDrip";
+    const string kWithdrawalBuffId = "mpcomplete.IntravenousCoffee.CoffeeWithdrawal";
 
     //internal static EventHandler<MenuChangedEventArgs> addtoshop;
 
@@ -73,7 +75,7 @@ namespace IntravenousCoffee {
       removeDrinkBuff(true);
 
       // Wait till the buff runs out.
-      if (Game1.buffsDisplay.hasBuff(kBuffWhich))
+      if (Game1.player.hasBuff(kCoffeeBuffId) || Game1.player.hasBuff(kWithdrawalBuffId))
         return;
 
       // Find an IV bag with coffee remaining.
@@ -84,12 +86,12 @@ namespace IntravenousCoffee {
       if (ivTool != null) {
         // Consume some coffee.
         ivTool.consumeCoffee();
-        addBuff(1, kCoffeeDurationMillis, "+1 Speed", "Coffee Drip");
+        addCoffeeBuff();
         this.addiction = AddictionState.Addicted;  // caffeine's a hell of a drug
         removeDrinkBuff(false);
       } else if (this.addiction == AddictionState.Addicted) {
         // Ran out of coffee. Go into withdrawal.
-        addBuff(-1, kWithdrawalDurationMillis, "-1 Speed", "Coffee Withdrawal");
+        addWithdrawalBuff();
         this.addiction = AddictionState.Withdrawal;
       } else if (this.addiction == AddictionState.Withdrawal) {
         // Withdrawal buff wore off (also happens when player sleeps). We made it.
@@ -97,27 +99,49 @@ namespace IntravenousCoffee {
       }
     }
 
-    private void addBuff(int amount, int millisecondsDuration, string description, string source) {
-      if (Game1.buffsDisplay.hasBuff(kBuffWhich))
+    private void addCoffeeBuff() {
+      if (Game1.player.hasBuff(kCoffeeBuffId))
         return;
 
-      Buff buff = new Buff(0, 0, 0, 0, 0, 0, 0, amount, 0, 0, millisecondsDuration / 60000, 0, 0, source, source);
-      buff.description = description;
-      buff.millisecondsDuration = millisecondsDuration;
-      buff.which = kBuffWhich;
-      buff.sheetIndex = 9;
-      if (amount <= 0)
-        buff.glow = Color.Red;
+      Buff buff = new Buff(
+        kCoffeeBuffId,
+        "IntravenousCoffee",
+        "Coffee Drip",
+        kCoffeeDurationMillis,
+        Game1.buffsIcons,
+        9,
+        new BuffEffects { Speed = { 1 } },
+        false
+      );
+      buff.description = "+1 Speed";
+      Game1.player.buffs.Apply(buff);
+    }
 
-      Game1.buffsDisplay.addOtherBuff(buff);
+    private void addWithdrawalBuff() {
+      if (Game1.player.hasBuff(kWithdrawalBuffId))
+        return;
+
+      Buff buff = new Buff(
+        kWithdrawalBuffId,
+        "IntravenousCoffee",
+        "Coffee Withdrawal",
+        kWithdrawalDurationMillis,
+        Game1.buffsIcons,
+        9,
+        new BuffEffects { Speed = { -1 } },
+        true
+      );
+      buff.description = "-1 Speed";
+      Game1.player.buffs.Apply(buff);
     }
 
     private void removeDrinkBuff(bool warn) {
-      var drinkBuff = Game1.buffsDisplay.otherBuffs.FirstOrDefault(b => b.source == "Coffee");
-      if (this.addiction != AddictionState.Clean && drinkBuff != null) {
-        drinkBuff.millisecondsDuration = 1;
-        if (warn)
-          Game1.showRedMessage("Ingested coffee fails to satisfy your coffee addiction.");
+      if (Game1.player.buffs.AppliedBuffs.TryGetValue("Coffee", out var drinkBuff)) {
+        if (this.addiction != AddictionState.Clean && drinkBuff != null) {
+          drinkBuff.millisecondsDuration = 1;
+          if (warn)
+            Game1.showRedMessage("Ingested coffee fails to satisfy your coffee addiction.");
+        }
       }
     }
   }
