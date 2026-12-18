@@ -52,7 +52,7 @@ namespace IntravenousCoffee {
     //  return false;  // use default action
     //}
 
-    public override Item getOne() {
+    protected override Item GetOneNew() {
       return new IntravenousCoffeeTool();
     }
 

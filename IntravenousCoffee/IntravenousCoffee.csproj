@@ -8,8 +8,8 @@
 
   <ItemGroup>
     <PackageReference Include="Pathoschild.Stardew.ModBuildConfig" Version="4.4.0" />
-    <Reference Include="PyTKLite">
-      <HintPath>C:\Program Files (x86)\Steam\steamapps\common\Stardew Valley\mods\C_PyTKLite\PyTKLite.dll</HintPath>
+    <Reference Include="PyTK">
+      <HintPath>lib\PyTK.dll</HintPath>
       <Private>False</Private>
     </Reference>
   </ItemGroup>
