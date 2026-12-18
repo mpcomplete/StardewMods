@@ -18,6 +18,8 @@ public class ModEntry : Mod {
   internal const string kTextureAsset = "Mods/mpcomplete.IntravenousCoffee/Tool";
   internal const string kAttachmentSlotAsset = "Mods/mp.CoffeeFlask/AttachmentSlot";
 
+  const int kBagLowThreshhold = 10;  // Use "low" sprite at <10 coffees.
+
   internal static ModEntry Instance;
   internal ModConfig Config;
 
@@ -71,7 +73,7 @@ public class ModEntry : Mod {
           AttachmentSlots = 1
         };
       });
-    } else if (e.NameWithoutLocale.IsEquivalentTo("Data/Shops") && this.Config.SellInShop) {
+    } else if (e.NameWithoutLocale.IsEquivalentTo("Data/Shops")) {
       e.Edit(asset => {
         var data = asset.AsDictionary<string, ShopData>().Data;
         if (data.TryGetValue("Carpenter", out ShopData shop)) {
@@ -117,7 +119,7 @@ public class ModEntry : Mod {
 
   private void ApplyBuff(Tool ivbag, bool boost) {
     var effects = new BuffEffects();
-    effects.Speed.Value = boost ? this.Config.BoostSpeed : this.Config.PenaltySpeed;
+    effects.Speed.Value = boost ? this.Config.CoffeeSpeed : this.Config.WithdrawalSpeed;
 
     string key = boost ? "boost" : "penalty";
 
@@ -137,29 +139,13 @@ public class ModEntry : Mod {
         description: this.Helper.Translation.Get($"buff.{key}.description")));
   }
 
-  // Picks the ivbag's sprite from how much coffee it holds. Frames in assets/ivbag.png:
-  // 0 = empty, 1 = low (under the threshold), 2 = full.
-  internal void SyncSprite(Tool ivbag) {
-    if (ivbag is null || ivbag.ItemId != kToolId)
-      return;
-
-    SObject coffee = ivbag.attachments.Count > 0 ? ivbag.attachments[0] : null;
-    int count = coffee?.Stack ?? 0;
-    int frame = count <= 0 ? 0 : count < this.Config.FullThreshhold ? 1 : 2;
-
-    if (ivbag.IndexOfMenuItemView != frame)
-      ivbag.IndexOfMenuItemView = frame;
-    if (ivbag.ParentSheetIndex != frame)
-      ivbag.ParentSheetIndex = frame;
-  }
-
   internal int GetSpriteFrame(Tool ivbag) {
     if (ivbag is null || ivbag.ItemId != kToolId)
       return 0;
 
     SObject coffee = ivbag.attachments.Count > 0 ? ivbag.attachments[0] : null;
     int count = coffee?.Stack ?? 0;
-    int frame = count <= 0 ? 0 : count < this.Config.FullThreshhold ? 1 : 2;
+    int frame = count <= 0 ? 0 : count < kBagLowThreshhold ? 1 : 2;
     return frame;
   }
 
