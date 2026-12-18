@@ -1,22 +1,17 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
-    <AssemblyName>IntravenousCoffee</AssemblyName>
-    <Version>1.5</Version>
-    <RootNamespace>mpcomplete.Stardew.IntravenousCoffee</RootNamespace>
-    <TargetFramework>net452</TargetFramework>
-    <Authors>mpcomplete</Authors>
-    <Company>mpcomplete</Company>
-    <RepositoryUrl>https://github.com/mpcomplete/StardewMods</RepositoryUrl>
+    <TargetFramework>net6.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Pathoschild.Stardew.ModBuildConfig" Version="3.3.0" />
-    <Reference Include="PyTK">
-      <HintPath>..\PyTK\PyTK.dll</HintPath>
+    <PackageReference Include="Pathoschild.Stardew.ModBuildConfig" Version="4.4.0" />
+    <Reference Include="PyTKLite">
+      <HintPath>C:\Program Files (x86)\Steam\steamapps\common\Stardew Valley\mods\C_PyTKLite\PyTKLite.dll</HintPath>
       <Private>False</Private>
     </Reference>
   </ItemGroup>
 
-  <Import Project="..\Common\Common.projitems" Label="Shared" />
-  <Import Project="..\_build\common.targets" />
 </Project>

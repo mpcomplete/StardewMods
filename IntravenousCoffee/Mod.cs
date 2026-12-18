@@ -1,14 +1,14 @@
 using System;
 using System.Linq;
+using Microsoft.Xna.Framework;
+using Pathoschild.Stardew.Common;
+using PyTK.CustomElementHandler;
+using PyTK.Extensions;
+using PyTK.Types;
 using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
 using StardewValley.Menus;
-using PyTK.Types;
-using PyTK.Extensions;
-using PyTK.CustomElementHandler;
-using Pathoschild.Stardew.Common;
-using Microsoft.Xna.Framework;
 
 namespace IntravenousCoffee {
   public class IntravenousCoffeeMod : Mod {
@@ -21,7 +21,7 @@ namespace IntravenousCoffee {
     internal static IModHelper _helper;
     internal static IMonitor _monitor;
 
-    enum AddictionState {
+    private enum AddictionState {
       Clean,
       Addicted,
       Withdrawal

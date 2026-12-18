@@ -1,38 +1,25 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 16
-VisualStudioVersion = 16.0.28803.202
+# Visual Studio Version 17
+VisualStudioVersion = 17.8.34322.80
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{D954291E-2A0B-460D-934E-DC6B0785DB48}") = ".Common", "Common\.Common.shproj", "{B9E9EDFC-E98A-4370-994F-40A9F39A0284}"
-EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "IntravenousCoffee", "IntravenousCoffee\IntravenousCoffee.csproj", "{39F68D9F-2CB7-4DAD-B117-B98084BF3199}"
-EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "LinkedChests", "LinkedChests\LinkedChests.csproj", "{5A0DFA60-F0F0-4525-8F2A-91404AFA2733}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IntravenousCoffee", "IntravenousCoffee\IntravenousCoffee.csproj", "{0874BA80-F2E5-4095-999B-CF05B7AB0805}"
 EndProject
 Global
-	GlobalSection(SharedMSBuildProjectFiles) = preSolution
-		Common\Common.projitems*{39f68d9f-2cb7-4dad-b117-b98084bf3199}*SharedItemsImports = 5
-		Common\Common.projitems*{5a0dfa60-f0f0-4525-8f2a-91404afa2733}*SharedItemsImports = 5
-		Common\Common.projitems*{b9e9edfc-e98a-4370-994f-40a9f39a0284}*SharedItemsImports = 13
-	EndGlobalSection
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
 		Release|Any CPU = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{39F68D9F-2CB7-4DAD-B117-B98084BF3199}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{39F68D9F-2CB7-4DAD-B117-B98084BF3199}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{39F68D9F-2CB7-4DAD-B117-B98084BF3199}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{39F68D9F-2CB7-4DAD-B117-B98084BF3199}.Release|Any CPU.Build.0 = Release|Any CPU
-		{5A0DFA60-F0F0-4525-8F2A-91404AFA2733}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{5A0DFA60-F0F0-4525-8F2A-91404AFA2733}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{5A0DFA60-F0F0-4525-8F2A-91404AFA2733}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{5A0DFA60-F0F0-4525-8F2A-91404AFA2733}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0874BA80-F2E5-4095-999B-CF05B7AB0805}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0874BA80-F2E5-4095-999B-CF05B7AB0805}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0874BA80-F2E5-4095-999B-CF05B7AB0805}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0874BA80-F2E5-4095-999B-CF05B7AB0805}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
-		SolutionGuid = {EF4A4878-3839-48F1-B4C1-43D0570BCCB4}
+		SolutionGuid = {4B8E02A6-7735-4D90-8443-84EE716D7227}
 	EndGlobalSection
 EndGlobal

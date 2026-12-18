@@ -1,18 +1,16 @@
 using System.Collections.Generic;
 using System.Linq;
-using Netcode;
-using StardewValley;
-using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework;
-using StardewValley.Objects;
-using SObject = StardewValley.Object;
+using Microsoft.Xna.Framework.Graphics;
+using Netcode;
 using PyTK.CustomElementHandler;
 using StardewModdingAPI;
+using StardewValley;
+using StardewValley.Objects;
+using SObject = StardewValley.Object;
 
-namespace IntravenousCoffee
-{
-  public class IntravenousCoffeeTool : Tool, ISaveElement, ICustomObject
-  {
+namespace IntravenousCoffee {
+  public class IntravenousCoffeeTool : Tool, ISaveElement, ICustomObject {
     internal static Texture2D textureFull;
     internal static Texture2D textureLow;
     internal static Texture2D textureEmpty;
