@@ -3,6 +3,6 @@
   "tool.description": "Fill it with coffee to constantly inject that sweet caffeine directly into your veins. Be careful, it's addictive!",
   "buff.boost.name": "Coffee Drip",
   "buff.boost.description": "Caffeine is coursing through your veins.",
-  "buff.penalty.name": "Coffee Withdrawal",
-  "buff.penalty.description": "Your blood caffeine levels are dangerously low. You'll have to sleep it off.'"
+  "buff.withdrawal.name": "Coffee Withdrawal",
+  "buff.withdrawal.description": "Your blood caffeine levels are dangerously low. You'll have to sleep it off.'"
 }

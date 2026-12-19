@@ -76,7 +76,7 @@ public class ModEntry : Mod {
     } else if (e.NameWithoutLocale.IsEquivalentTo("Data/Shops")) {
       e.Edit(asset => {
         var data = asset.AsDictionary<string, ShopData>().Data;
-        if (data.TryGetValue("Carpenter", out ShopData shop)) {
+        if (data.TryGetValue("Hospital", out ShopData shop)) {
           shop.Items.Add(new ShopItemData {
             Id = kToolId,
             ItemId = "(T)" + kToolId,
@@ -121,7 +121,7 @@ public class ModEntry : Mod {
     var effects = new BuffEffects();
     effects.Speed.Value = boost ? this.Config.CoffeeSpeed : this.Config.WithdrawalSpeed;
 
-    string key = boost ? "boost" : "penalty";
+    string key = boost ? "boost" : "withdrawal";
 
     // Remove the opposite buff so they never overlap; same-ID reapplication just refreshes the duration.
     Game1.player.buffs.Remove(boost ? kWithdrawalBuffId : kCoffeeBuffId);
